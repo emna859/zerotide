@@ -1,0 +1,1603 @@
+<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZERO TIDE</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Cinzel & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Cinzel', 'serif'],
+            sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif']
+          },
+          colors: {
+            abyss: '#03081c',
+            deep: '#081538',
+            indigoGlow: '#6d28d9',
+            violetGlow: '#7c3aed',
+            periwinkle: '#818cf8',
+            aqua: '#22d3ee',
+            aquaLight: '#67e8f9',
+            starlight: '#f0f9ff'
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --glow-power: 1;
+      --abyss: #03081c;
+      --deep: #081538;
+      --violet: #7c3aed;
+      --aqua: #22d3ee;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      background:
+        radial-gradient(ellipse at 20% 10%, rgba(109, 40, 217, 0.28) 0%, transparent 48%),
+        radial-gradient(ellipse at 82% 22%, rgba(34, 211, 238, 0.22) 0%, transparent 45%),
+        radial-gradient(ellipse at 50% 85%, rgba(124, 58, 237, 0.2) 0%, transparent 55%),
+        linear-gradient(180deg, #03081c 0%, #081538 45%, #03081c 100%);
+      background-attachment: fixed;
+      color: #f0f9ff;
+      overflow-x: hidden;
+    }
+
+    /* 60fps Bioluminescent Canvas */
+    #bio-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 0;
+      opacity: calc(0.45 + 0.55 * var(--glow-power));
+      transition: opacity 0.4s ease;
+    }
+
+    /* Signature Spirit-Tree Diagonal Underwater Light Beam */
+    .light-beam-wrap {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .light-beam {
+      position: absolute;
+      top: -22%;
+      right: 14%;
+      width: 240px;
+      height: 150vh;
+      transform: rotate(-16deg);
+      background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(34, 211, 238, 0.08) 28%,
+        rgba(240, 249, 255, 0.34) 50%,
+        rgba(129, 140, 248, 0.2) 68%,
+        transparent 100%
+      );
+      filter: blur(22px);
+      opacity: calc(0.65 * var(--glow-power));
+      animation: beamSweep 11s ease-in-out infinite alternate;
+    }
+    .light-beam.secondary {
+      right: 38%;
+      width: 120px;
+      opacity: calc(0.32 * var(--glow-power));
+      animation-duration: 15s;
+      animation-direction: alternate-reverse;
+    }
+    @keyframes beamSweep {
+      0% { transform: rotate(-18deg) translateX(-28px); }
+      100% { transform: rotate(-12deg) translateX(42px); }
+    }
+
+    /* Ambient Ken Burns on Hero */
+    .ken-burns {
+      animation: kenBurns 22s ease-in-out infinite alternate;
+    }
+    @keyframes kenBurns {
+      0% { transform: scale(1) translate3d(0, 0, 0); }
+      100% { transform: scale(1.06) translate3d(-1%, -1%, 0); }
+    }
+
+    /* Caustic Shimmer */
+    .caustics {
+      position: fixed;
+      top: -80px;
+      left: -10%;
+      width: 120%;
+      height: 420px;
+      pointer-events: none;
+      z-index: 0;
+      opacity: calc(0.18 * var(--glow-power));
+      background: repeating-linear-gradient(
+        102deg,
+        transparent 0px,
+        rgba(103, 232, 249, 0.28) 36px,
+        transparent 92px
+      );
+      filter: blur(20px);
+      animation: causticMove 12s ease-in-out infinite alternate;
+    }
+    @keyframes causticMove {
+      0% { transform: translateX(-3%) skewX(-5deg); }
+      100% { transform: translateX(3%) skewX(4deg); }
+    }
+
+    /* Frosted Sea-Glass Cards */
+    .sea-glass {
+      background: linear-gradient(145deg, rgba(15, 29, 74, 0.56), rgba(3, 8, 28, 0.68));
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(103, 232, 249, 0.22);
+      box-shadow:
+        0 10px 36px rgba(3, 8, 28, 0.55),
+        inset 0 1px 0 rgba(240, 249, 255, 0.14);
+      transition: border-color 0.28s ease, box-shadow 0.28s ease, transform 0.28s ease;
+    }
+    .sea-glass:hover {
+      border-color: rgba(34, 211, 238, 0.6);
+      box-shadow:
+        0 14px 42px rgba(109, 40, 217, calc(0.28 * var(--glow-power))),
+        0 0 22px rgba(34, 211, 238, calc(0.2 * var(--glow-power))),
+        inset 0 1px 0 rgba(240, 249, 255, 0.22);
+    }
+
+    .glow-title {
+      text-shadow:
+        0 0 calc(16px * var(--glow-power)) rgba(34, 211, 238, 0.55),
+        0 0 calc(38px * var(--glow-power)) rgba(124, 58, 237, 0.42);
+    }
+
+    /* Scroll Reveal (Film-scene glide) */
+    .scene-reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1), transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .scene-reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* 3D Tilt */
+    .tilt-card {
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
+
+    /* Logo Pulse */
+    .logo-bio {
+      filter: drop-shadow(0 0 calc(16px * var(--glow-power)) rgba(34, 211, 238, 0.72));
+      animation: bioPulse 3.8s ease-in-out infinite;
+    }
+    @keyframes bioPulse {
+      0%, 100% { filter: drop-shadow(0 0 calc(10px * var(--glow-power)) rgba(34, 211, 238, 0.6)); }
+      50% { filter: drop-shadow(0 0 calc(24px * var(--glow-power)) rgba(129, 140, 248, 0.92)); }
+    }
+
+    /* Opening Loader */
+    #cinema-loader {
+      transition: opacity 0.75s ease, visibility 0.75s ease;
+    }
+    #cinema-loader.hidden-loader {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    /* Hide scrollbar on horizontal strips */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Layered Movie-Scene Backdrops & Character Silhouettes */
+    .movie-scenes-container {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .movie-scene {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity 1.4s cubic-bezier(0.22, 1, 0.36, 1), transform 1.8s ease;
+      transform: scale(1.03);
+      will-change: opacity, transform;
+    }
+    .movie-scene.active-scene {
+      opacity: calc(0.58 * var(--glow-power));
+      transform: scale(1);
+    }
+    .scene-float-slow {
+      animation: sceneFloat 14s ease-in-out infinite alternate;
+    }
+    .scene-float-fast {
+      animation: sceneFloat 9s ease-in-out infinite alternate-reverse;
+    }
+    .tulkun-glide {
+      animation: tulkunGlide 28s linear infinite;
+    }
+    .manta-glide {
+      animation: mantaGlide 22s linear infinite;
+    }
+    .jelly-drift {
+      animation: jellyDrift 16s ease-in-out infinite;
+    }
+    .bio-mark {
+      animation: bioMarkPulse 3.2s ease-in-out infinite alternate;
+    }
+    /* Poster Cast Background Layer (blends seamlessly with abyss) */
+    .poster-cast-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .poster-cast-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 22%;
+      opacity: calc(0.24 * var(--glow-power));
+      mix-blend-mode: screen;
+      filter: saturate(1.15) contrast(1.08) blur(0.4px);
+      -webkit-mask-image: radial-gradient(ellipse at 50% 38%, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.55) 52%, transparent 88%);
+      mask-image: radial-gradient(ellipse at 50% 38%, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.55) 52%, transparent 88%);
+      transition: opacity 0.6s ease;
+    }
+    @keyframes sceneFloat {
+      0% { transform: translateY(0px) translateX(0px); }
+      100% { transform: translateY(-18px) translateX(12px); }
+    }
+    @keyframes tulkunGlide {
+      0% { transform: translateX(-28vw) translateY(0px); }
+      50% { transform: translateX(45vw) translateY(-24px); }
+      100% { transform: translateX(118vw) translateY(10px); }
+    }
+    @keyframes mantaGlide {
+      0% { transform: translateX(112vw) translateY(10px) scaleX(-1); }
+      50% { transform: translateX(40vw) translateY(-16px) scaleX(-1); }
+      100% { transform: translateX(-24vw) translateY(18px) scaleX(-1); }
+    }
+    @keyframes jellyDrift {
+      0%, 100% { transform: translateY(0px) rotate(-3deg); opacity: 0.55; }
+      50% { transform: translateY(-28px) rotate(4deg); opacity: 0.9; }
+    }
+    @keyframes bioMarkPulse {
+      0% { opacity: 0.45; filter: drop-shadow(0 0 4px rgba(103, 232, 249, 0.5)); }
+      100% { opacity: 1; filter: drop-shadow(0 0 12px rgba(34, 211, 238, 0.95)); }
+    }
+  </style>
+<script>
+const CLUB_EMAIL = '3zcampusclubisims@gmail.com';
+const zt = {
+  send(form, type, fb) {
+    const titres = { participants:'Participation', partnership_requests:'Partenariat', sponsorship_requests:'Sponsoring', contact_messages:'Contact' };
+    const lignes = [...form.elements]
+      .filter(el => el.id && !['submit','button','checkbox','file'].includes(el.type) && el.value.trim())
+      .map(el => (el.getAttribute('aria-label') || el.placeholder || el.options?.[0]?.text || el.id).replace(' *', '') + ' : ' + el.value.trim());
+    const besoins = form.querySelector('#pledge-preview-text')?.textContent.trim();
+    if (besoins) lignes.push('Besoins sélectionnés : ' + besoins);
+    location.href = 'mailto:' + CLUB_EMAIL + '?subject=' + encodeURIComponent('ZERO TIDE - ' + titres[type]) + '&body=' + encodeURIComponent(lignes.join('\n'));
+    fb.textContent = 'Votre messagerie doit s’ouvrir : appuyez sur « Envoyer » pour transmettre la demande. Sinon, écrivez à ' + CLUB_EMAIL + '.';
+    fb.classList.remove('hidden');
+  }
+};
+</script>
+</head>
+<body class="font-sans antialiased selection:bg-aqua selection:text-abyss">
+
+  <!-- Fullscreen Cinematic Opening Loader -->
+  <div id="cinema-loader" class="fixed inset-0 z-[100] bg-abyss flex flex-col items-center justify-center px-6 text-center">
+    <div class="w-28 h-20 mb-5 logo-bio">
+      <svg class="w-full h-full"><use href="#zt-wave-logo"></use></svg>
+    </div>
+    <h1 class="font-display text-3xl sm:text-5xl font-bold tracking-[0.22em] text-starlight glow-title mb-2">ZERO TIDE</h1>
+    <p class="text-xs sm:text-sm uppercase tracking-[0.3em] text-aquaLight mb-8">The Ocean Is Our Future</p>
+    <div class="w-56 h-1 bg-deep rounded-full overflow-hidden border border-aqua/30">
+      <div id="loader-bar" class="h-full bg-gradient-to-r from-indigoGlow via-periwinkle to-aqua w-0 transition-all duration-700"></div>
+    </div>
+  </div>
+
+  <!-- Ambient Background Layers -->
+  <div class="light-beam-wrap" aria-hidden="true">
+    <div class="light-beam"></div>
+    <div class="light-beam secondary"></div>
+  </div>
+  <div class="caustics" aria-hidden="true"></div>
+
+  <!-- Background Layer: Attached Way of Water Cast Poster (place file at assets/avatar-cast.jpg) -->
+  <div class="poster-cast-layer" aria-hidden="true">
+    <img
+      src="assets/avatar-cast.jpg"
+      alt=""
+      class="poster-cast-img"
+      onerror="this.style.display='none'"
+    />
+  </div>
+
+  <!-- Atmospheric Movie-Scene Backdrops & Stylized Way of Water Character Silhouettes -->
+  <div class="movie-scenes-container" aria-hidden="true">
+    <!-- Scene 0: Hero Reef & Two Swimmer Silhouettes with Bioluminescent Markings -->
+    <div id="scene-0" class="movie-scene active-scene">
+      <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" class="w-full h-full">
+        <defs>
+          <radialGradient id="reefGlow" cx="72%" cy="42%" r="48%">
+            <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.28"/>
+            <stop offset="55%" stop-color="#6d28d9" stop-opacity="0.16"/>
+            <stop offset="100%" stop-color="#03081c" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="charGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#67e8f9" stop-opacity="0.34"/>
+            <stop offset="55%" stop-color="#818cf8" stop-opacity="0.22"/>
+            <stop offset="100%" stop-color="#081538" stop-opacity="0.1"/>
+          </linearGradient>
+          <linearGradient id="charGrad2" x1="100%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#a78bfa" stop-opacity="0.3"/>
+            <stop offset="100%" stop-color="#081538" stop-opacity="0.08"/>
+          </linearGradient>
+        </defs>
+        <rect width="1440" height="900" fill="url(#reefGlow)"/>
+        <!-- Sweeping vertical spirit-beam -->
+        <polygon points="1030,0 1240,0 990,900 840,900" fill="#67e8f9" opacity="0.09"/>
+        <!-- Stylized Foreground Character Silhouette (Left-Center reaching toward light) -->
+        <g class="scene-float-slow" transform="translate(80, 120)">
+          <path d="M210 210 C225 160, 260 155, 272 195 C278 218, 270 245, 250 262 C265 280, 325 320, 460 355 C485 362, 480 388, 452 385 C345 370, 275 340, 240 315 C220 380, 195 450, 160 520 C145 550, 110 540, 115 510 C128 430, 152 355, 175 290 C155 270, 162 230, 185 215 Z" fill="url(#charGrad1)"/>
+          <!-- Flowing braid -->
+          <path d="M195 232 C140 270, 110 340, 165 405 C195 440, 240 430, 275 400" fill="none" stroke="#67e8f9" stroke-width="5" stroke-linecap="round" opacity="0.32"/>
+          <!-- Bioluminescent facial & arm markings -->
+          <g class="bio-mark" fill="#67e8f9">
+            <circle cx="246" cy="202" r="2.6"/><circle cx="256" cy="212" r="2.1"/><circle cx="238" cy="218" r="1.9"/>
+            <circle cx="290" cy="316" r="2.8"/><circle cx="325" cy="328" r="2.4"/><circle cx="362" cy="340" r="2.2"/><circle cx="400" cy="352" r="2"/>
+            <circle cx="195" cy="320" r="2.4"/><circle cx="182" cy="360" r="2.2"/>
+          </g>
+        </g>
+        <!-- Second Stylized Character Silhouette (Background Right) -->
+        <g class="scene-float-fast" transform="translate(880, 150)">
+          <path d="M180 180 C192 138, 224 134, 236 172 C242 195, 232 222, 214 238 C232 260, 250 325, 260 400 C264 435, 232 440, 222 410 C208 365, 198 320, 188 282 C168 330, 145 380, 118 430 C104 456, 78 442, 88 415 C108 360, 130 300, 150 245 C135 224, 146 188, 168 180 Z" fill="url(#charGrad2)"/>
+          <g class="bio-mark" fill="#a78bfa">
+            <circle cx="204" cy="182" r="2.3"/><circle cx="218" cy="192" r="2"/><circle cx="196" cy="295" r="2.4"/><circle cx="170" cy="330" r="2.1"/>
+          </g>
+        </g>
+        <!-- Foreground Coral Reef Silhouette -->
+        <path d="M0 900 L0 740 C60 710, 110 760, 180 730 C250 700, 310 770, 410 760 C510 750, 580 820, 720 810 C860 800, 960 730, 1100 750 C1230 768, 1330 705, 1440 735 L1440 900 Z" fill="#03081c" opacity="0.72"/>
+      </svg>
+    </div>
+
+    <!-- Scene 1: Gliding Tulkun & Manta Silhouettes -->
+    <div id="scene-1" class="movie-scene">
+      <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" class="w-full h-full">
+        <defs>
+          <radialGradient id="tulkunAura" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.22"/>
+            <stop offset="100%" stop-color="#03081c" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <rect width="1440" height="900" fill="url(#tulkunAura)"/>
+        <!-- Gliding Tulkun (Giant Whale-like Silhouette) -->
+        <g class="tulkun-glide" transform="translate(0, 260)">
+          <path d="M0 90 C70 25, 220 12, 340 48 C410 68, 460 88, 520 75 C555 68, 585 40, 605 18 C598 58, 575 88, 540 104 C575 118, 598 148, 610 185 C580 162, 550 135, 515 128 C445 142, 355 155, 240 145 C140 136, 55 125, 0 90 Z" fill="#22d3ee" opacity="0.18"/>
+          <path d="M180 135 C155 185, 115 215, 78 232 C125 220, 175 195, 220 142 Z" fill="#818cf8" opacity="0.22"/>
+          <g class="bio-mark" fill="#67e8f9">
+            <circle cx="95" cy="84" r="3"/><circle cx="135" cy="78" r="2.6"/><circle cx="180" cy="76" r="2.4"/><circle cx="230" cy="78" r="2.2"/><circle cx="280" cy="84" r="2"/>
+          </g>
+        </g>
+        <!-- Gliding Manta Ray -->
+        <g class="manta-glide" transform="translate(0, 520)">
+          <path d="M0 50 C55 10, 130 5, 200 45 C135 55, 85 88, 40 120 C52 82, 42 62, 0 50 Z" fill="#a78bfa" opacity="0.2"/>
+          <path d="M200 45 L310 52" stroke="#67e8f9" stroke-width="2" opacity="0.35"/>
+        </g>
+      </svg>
+    </div>
+
+    <!-- Scene 2: Glowing Underwater Canyon & Floating Jellyfish -->
+    <div id="scene-2" class="movie-scene">
+      <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" class="w-full h-full">
+        <defs>
+          <linearGradient id="canyonBeam" x1="50%" y1="0%" x2="50%" y2="100%">
+            <stop offset="0%" stop-color="#67e8f9" stop-opacity="0.28"/>
+            <stop offset="60%" stop-color="#7c3aed" stop-opacity="0.1"/>
+            <stop offset="100%" stop-color="#03081c" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <!-- Vertical Canyon Light Shafts -->
+        <polygon points="480,0 640,0 760,900 360,900" fill="url(#canyonBeam)"/>
+        <polygon points="900,0 1020,0 1120,900 820,900" fill="url(#canyonBeam)" opacity="0.7"/>
+        <!-- Left & Right Canyon Walls -->
+        <path d="M0 0 L280 0 C220 180, 320 340, 210 520 C140 630, 260 760, 190 900 L0 900 Z" fill="#03081c" opacity="0.62"/>
+        <path d="M1440 0 L1180 0 C1240 190, 1130 380, 1230 560 C1290 670, 1180 790, 1260 900 L1440 900 Z" fill="#03081c" opacity="0.62"/>
+        <!-- Floating Bioluminescent Jellyfish -->
+        <g class="jelly-drift" transform="translate(340, 260)">
+          <path d="M0 40 C0 5, 70 5, 70 40 Z" fill="#22d3ee" opacity="0.32"/>
+          <path d="M14 40 Q8 85 18 125 M35 40 Q42 90 32 135 M56 40 Q62 85 52 120" fill="none" stroke="#67e8f9" stroke-width="1.8" opacity="0.45"/>
+        </g>
+        <g class="jelly-drift" transform="translate(1020, 420) scale(0.8)">
+          <path d="M0 40 C0 5, 70 5, 70 40 Z" fill="#a78bfa" opacity="0.32"/>
+          <path d="M14 40 Q8 85 18 125 M35 40 Q42 90 32 135 M56 40 Q62 85 52 120" fill="none" stroke="#c4b5fd" stroke-width="1.8" opacity="0.45"/>
+        </g>
+      </svg>
+    </div>
+  </div>
+
+  <canvas id="bio-canvas" aria-hidden="true"></canvas>
+
+  <!-- Inline SVG Symbol: ZERO TIDE Wave Emblem -->
+  <svg class="hidden" aria-hidden="true">
+    <symbol id="zt-wave-logo" viewBox="0 0 200 120">
+      <defs>
+        <linearGradient id="ztGradA" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#22d3ee"/>
+          <stop offset="55%" stop-color="#67e8f9"/>
+          <stop offset="100%" stop-color="#818cf8"/>
+        </linearGradient>
+        <linearGradient id="ztGradB" x1="100%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#7c3aed"/>
+          <stop offset="50%" stop-color="#22d3ee"/>
+          <stop offset="100%" stop-color="#67e8f9"/>
+        </linearGradient>
+      </defs>
+      <path d="M56 50 C70 20, 108 16, 128 32 C142 43, 152 47, 166 43 C172 41, 176 46, 174 52 C170 60, 158 64, 143 60 C128 56, 118 44, 102 42 C88 40, 74 47, 68 58 C65 64, 57 63, 55 57 C54 54, 55 52, 56 50 Z" fill="url(#ztGradA)"/>
+      <path d="M75 56 C86 38, 108 36, 122 46 C133 54, 144 58, 156 56" fill="none" stroke="#03081c" stroke-width="5" stroke-linecap="round" opacity="0.35"/>
+      <path d="M144 70 C130 100, 92 104, 72 88 C58 77, 48 73, 34 77 C28 79, 24 74, 26 68 C30 60, 42 56, 57 60 C72 64, 82 76, 98 78 C112 80, 126 73, 132 62 C135 56, 143 57, 145 63 C146 66, 145 68, 144 70 Z" fill="url(#ztGradB)"/>
+      <path d="M125 64 C114 82, 92 84, 78 74 C67 66, 56 62, 44 64" fill="none" stroke="#03081c" stroke-width="5" stroke-linecap="round" opacity="0.35"/>
+    </symbol>
+  </svg>
+
+  <!-- Floating Glass Navbar -->
+  <header class="sticky top-0 z-50 bg-abyss/75 backdrop-blur-xl border-b border-aqua/20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 md:h-20 flex items-center justify-between gap-3">
+      <a href="#intro" class="flex items-center gap-2.5 shrink-0">
+        <div class="w-10 h-10 rounded-xl bg-deep/80 border border-aqua/35 p-1 logo-bio">
+          <svg class="w-full h-full"><use href="#zt-wave-logo"></use></svg>
+        </div>
+        <div class="leading-tight">
+          <span class="font-display block text-base sm:text-lg font-bold tracking-widest text-starlight">ZERO <span class="text-aqua">TIDE</span></span>
+          <span class="block text-[9px] uppercase tracking-[0.2em] text-periwinkle font-semibold">Kerkennah · 2027</span>
+        </div>
+      </a>
+
+      <nav class="hidden xl:flex items-center gap-5 text-xs font-semibold text-starlight/80">
+        <a href="#pillars" class="hover:text-aqua transition">Vision & Piliers</a>
+        <a href="#personalities" class="hover:text-aqua transition">Personnalités</a>
+        <a href="#program" class="hover:text-aqua transition">Programme</a>
+        <a href="#partnership" class="hover:text-aqua transition">Partenariat</a>
+        <a href="#requirements" class="hover:text-aqua transition">Besoins</a>
+        <a href="#budget" class="hover:text-aqua transition">Budget</a>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <!-- Mode Cinéma (Auto-Play) -->
+        <button id="cinema-play-btn" type="button" class="flex items-center gap-2 px-3.5 py-2 rounded-full bg-gradient-to-r from-indigoGlow via-violetGlow to-aqua text-starlight text-xs font-bold shadow-[0_0_20px_rgba(34,211,238,0.35)] hover:brightness-110 transition">
+          <i id="cinema-play-icon" class="fa-solid fa-play text-[11px]"></i>
+          <span class="hidden sm:inline" id="cinema-play-label">Mode Cinéma</span>
+        </button>
+
+        <!-- Bio-Glow Toggle -->
+        <button id="glow-toggle" type="button" title="Intensité Bio-Glow" class="flex items-center gap-1.5 px-3 py-2 rounded-full sea-glass text-xs font-semibold text-aquaLight hover:text-starlight transition">
+          <i class="fa-solid fa-sparkles"></i>
+          <span id="glow-label" class="hidden md:inline">Vibrant</span>
+        </button>
+
+        <a href="#contact" class="hidden sm:inline-flex px-4 py-2 rounded-xl border border-aqua/40 text-aquaLight text-xs font-bold hover:bg-aqua/15 transition">
+          Contact
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <style>
+#mer{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden;mix-blend-mode:screen}
+#mer i{position:absolute;top:-20%;width:12vw;height:120%;background:linear-gradient(rgba(32,198,183,.22),transparent 75%);filter:blur(18px);transform-origin:top;animation:rayon 11s ease-in-out infinite alternate}
+#mer b{position:absolute;bottom:-20px;width:9px;height:9px;border-radius:50%;border:1px solid rgba(190,240,255,.55);animation:bulle 14s linear infinite}
+@keyframes rayon{from{transform:rotate(8deg);opacity:.4}to{transform:rotate(22deg);opacity:1}}
+@keyframes bulle{to{transform:translate(30px,-110vh)}}
+@media (prefers-reduced-motion:reduce){#mer *{animation:none}}
+</style>
+<div id="mer" aria-hidden="true"><i style="left:12%"></i><i style="left:42%;animation-delay:-4s"></i><i style="left:74%;animation-delay:-8s"></i><b style="left:8%"></b><b style="left:23%;animation-delay:-5s"></b><b style="left:47%;animation-delay:-9s"></b><b style="left:66%;animation-delay:-2s"></b><b style="left:88%;animation-delay:-11s"></b></div>
+<canvas id="nuit" aria-hidden="true" style="position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;mix-blend-mode:screen"></canvas>
+<script>
+(() => {
+  const c = document.getElementById('nuit'), g = c.getContext('2d');
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const seed = n => Array.from({ length:n }, () => ({ x:Math.random(), y:Math.random(), r:Math.random() }));
+  const plancton = seed(70), herbes = seed(60), poissons = seed(7);
+  function draw(ms) {
+    const w = c.width = c.clientWidth, h = c.height = c.clientHeight, t = still ? 0 : ms / 1000;
+    for (const p of plancton) {
+      g.fillStyle = `rgba(110,255,225,${.2 + .5 * Math.abs(Math.sin(t * .7 + p.r * 9))})`;
+      g.beginPath(); g.arc(p.x * w + Math.sin(t * .3 + p.r * 9) * 20, ((p.y - t * .008 * (p.r + .3)) % 1 + 1) % 1 * h, 1 + p.r * 2, 0, 7); g.fill();
+    }
+    g.lineCap = 'round';
+    for (const p of herbes) {
+      const x = p.x * w, sway = Math.sin(t + p.x * 12) * 16, top = 40 + p.r * 110;
+      g.strokeStyle = `rgba(46,190,130,${.25 + p.r * .3})`; g.lineWidth = 4;
+      g.beginPath(); g.moveTo(x, h); g.quadraticCurveTo(x - sway, h - top / 2, x + sway, h - top); g.stroke();
+    }
+    g.fillStyle = 'rgba(232,220,197,.35)';
+    for (const p of poissons) {
+      const x = ((p.x + t * (.012 + p.r * .02)) % 1.2 - .1) * w, y = (.15 + p.y * .65) * h + Math.sin(t + p.r * 9) * 10, k = 7 + p.r * 9;
+      g.beginPath(); g.ellipse(x, y, k, k * .4, 0, 0, 7); g.moveTo(x - k, y); g.lineTo(x - k * 1.7, y - k * .5); g.lineTo(x - k * 1.7, y + k * .5); g.fill();
+    }
+    g.strokeStyle = 'rgba(232,220,197,.3)'; g.lineWidth = 3;
+    for (let i = 0; i < 14; i++) {
+      const x = w * .68 + i * w * .022, y = h - 30 - i * 5;
+      g.beginPath(); g.moveTo(x, h); g.lineTo(x, y - 45);
+      for (const d of [-14, -5, 5, 14]) { g.moveTo(x, y - 45); g.quadraticCurveTo(x + d / 2, y - 75, x + d, y - 62); }
+      g.stroke();
+    }
+    if (!still) requestAnimationFrame(draw);
+  }
+  requestAnimationFrame(draw);
+})();
+</script>
+<main class="relative z-10 pb-24">
+
+    <!-- 01. HERO SCENE -->
+    <section id="intro" data-chapter="0" class="min-h-[92vh] flex items-center py-14 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
+      <div class="max-w-7xl mx-auto w-full grid lg:grid-cols-12 gap-10 items-center">
+        <div class="lg:col-span-7 text-center lg:text-left ken-burns">
+          <div class="flex flex-wrap justify-center lg:justify-start gap-2 mb-6">
+            <span class="px-3.5 py-1.5 rounded-full sea-glass text-aquaLight text-xs font-semibold">
+              <i class="fa-regular fa-calendar mr-1.5"></i>29–31 Janvier 2027 · 3 jours / 2 nuits
+            </span>
+            <span class="px-3.5 py-1.5 rounded-full sea-glass text-periwinkle text-xs font-semibold">
+              <i class="fa-solid fa-location-dot mr-1.5 text-aqua"></i>Îles Kerkennah, Tunisie
+            </span>
+            <span class="px-3.5 py-1.5 rounded-full sea-glass text-starlight/90 text-xs font-semibold">
+              <i class="fa-solid fa-users mr-1.5 text-violetGlow"></i>50 participants + 30 invités & comité · 5 000 TND
+            </span>
+          </div>
+
+          <h1 class="font-display text-5xl sm:text-6xl lg:text-7xl font-extrabold tracking-wider text-starlight glow-title mb-3">
+            ZERO <span class="text-transparent bg-clip-text bg-gradient-to-r from-aquaLight via-aqua to-periwinkle">TIDE</span>
+          </h1>
+          <p class="text-xs sm:text-sm uppercase tracking-[0.28em] text-periwinkle font-bold mb-4">
+            Official Partnership & Sponsorship Dossier
+          </p>
+          <p class="text-lg sm:text-xl text-starlight/90 max-w-2xl mx-auto lg:mx-0 mb-3 font-medium">
+            « <span class="text-aquaLight font-bold">THE OCEAN IS OUR FUTURE.</span> »
+          </p>
+          <p class="text-sm sm:text-base text-starlight/75 max-w-xl mx-auto lg:mx-0 mb-8 leading-relaxed">
+            Des profondeurs de la mer aux opportunités de demain. Organisé par <strong class="text-starlight">3ZERO Campus Club</strong> à l'<strong class="text-aquaLight">ISIMS – Université de Sfax</strong>.
+          </p>
+
+          <div class="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
+            <button type="button" id="hero-launch-btn" class="px-8 py-4 rounded-2xl bg-gradient-to-r from-indigoGlow via-violetGlow to-aqua text-starlight font-bold text-sm sm:text-base shadow-[0_0_28px_rgba(124,58,237,0.45)] hover:scale-[1.02] transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-play"></i> Lancer l'expérience
+            </button>
+            <a href="#partnership" class="px-8 py-4 rounded-2xl sea-glass text-starlight font-semibold text-sm sm:text-base hover:text-aquaLight transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-handshake"></i> Devenir partenaire
+            </a>
+          </div>
+        </div>
+
+        <!-- Emblem & Live Countdown -->
+        <div class="lg:col-span-5 flex justify-center">
+          <div class="sea-glass rounded-3xl p-7 sm:p-8 w-full max-w-md text-center relative">
+            <div class="w-44 h-28 mx-auto mb-5 rounded-2xl bg-abyss/60 border border-aqua/25 p-3 logo-bio flex items-center justify-center">
+              <svg class="w-full h-full"><use href="#zt-wave-logo"></use></svg>
+            </div>
+            <p class="text-[11px] uppercase tracking-[0.26em] text-aquaLight font-bold mb-4">Compte à rebours · 29 Janvier 2027</p>
+            <div class="grid grid-cols-4 gap-2 sm:gap-3 mb-5">
+              <div class="bg-abyss/70 rounded-xl p-2.5 border border-aqua/20">
+                <div id="cd-days" class="text-2xl sm:text-3xl font-extrabold text-starlight glow-title">--</div>
+                <div class="text-[10px] uppercase text-periwinkle">Jours</div>
+              </div>
+              <div class="bg-abyss/70 rounded-xl p-2.5 border border-aqua/20">
+                <div id="cd-hours" class="text-2xl sm:text-3xl font-extrabold text-aquaLight">--</div>
+                <div class="text-[10px] uppercase text-periwinkle">Heures</div>
+              </div>
+              <div class="bg-abyss/70 rounded-xl p-2.5 border border-aqua/20">
+                <div id="cd-mins" class="text-2xl sm:text-3xl font-extrabold text-periwinkle">--</div>
+                <div class="text-[10px] uppercase text-periwinkle">Min</div>
+              </div>
+              <div class="bg-abyss/70 rounded-xl p-2.5 border border-aqua/20">
+                <div id="cd-secs" class="text-2xl sm:text-3xl font-extrabold text-starlight">--</div>
+                <div class="text-[10px] uppercase text-periwinkle">Sec</div>
+              </div>
+            </div>
+            <div class="flex items-center justify-center gap-4 text-[11px] text-starlight/70">
+              <span><i class="fa-solid fa-water text-aqua mr-1"></i>Économie Bleue</span>
+              <span><i class="fa-solid fa-anchor text-periwinkle mr-1"></i>Patrimoine Charfia</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02. VISION & 3 PILIERS -->
+    <div class="max-w-4xl mx-auto px-4 text-center">
+<canvas id="tortue" aria-label="Tortue marine animée en 3D" role="img" style="width:100%;height:340px"></canvas>
+<p class="text-sm">La biodiversité marine au cœur de ZERO TIDE</p>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(() => {
+  const canvas = document.getElementById('tortue');
+  if (!window.THREE) return canvas.parentElement.remove();
+  let renderer;
+  try { renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true }); } catch { return canvas.parentElement.remove(); }
+  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
+  camera.position.set(0, 3.2, 7); camera.lookAt(0, 0, 0);
+  scene.add(new THREE.HemisphereLight(0xbfefff, 0x08324a, 1.1));
+  const turtle = new THREE.Group(); scene.add(turtle);
+  const part = (color, sx, sy, sz, x, y, z, parent = turtle) => {
+    const m = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 14), new THREE.MeshStandardMaterial({ color, flatShading: true }));
+    m.scale.set(sx, sy, sz); m.position.set(x, y, z); parent.add(m); return m;
+  };
+  part(0x1f7a68, 1.25, 0.6, 1.55, 0, 0.1, 0); part(0xe8dcc5, 1.15, 0.3, 1.45, 0, -0.18, 0);
+  part(0x58b9a3, 0.42, 0.36, 0.55, 0, 0.1, 1.85);
+  [-0.3, 0.3].forEach(x => part(0x082c46, 0.07, 0.07, 0.07, x, 0.24, 2.2));
+  const fins = [[-1, 0.8, 1.2], [1, 0.8, 1.2], [-1, -1.1, 0.7], [1, -1.1, 0.7]].map(([side, z, len]) => {
+    const pivot = new THREE.Group(); pivot.position.set(side * 0.9, 0, z); pivot.rotation.y = side * 0.35; turtle.add(pivot);
+    part(0x58b9a3, len, 0.09, 0.36, side * len * 0.8, 0, 0, pivot);
+    return { pivot, side };
+  });
+  const bubbles = Array.from({ length: 30 }, () => {
+    const b = part(0x9be7ff, 0.04, 0.04, 0.04, (Math.random() - 0.5) * 9, (Math.random() - 0.5) * 5, (Math.random() - 0.5) * 4, scene);
+    return b;
+  });
+  let mouse = 0;
+  addEventListener('pointermove', e => mouse = e.clientX / innerWidth - 0.5);
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function draw(ms) {
+    const w = canvas.clientWidth, h = canvas.clientHeight, t = still ? 0 : ms / 1000;
+    renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+    turtle.scale.setScalar(Math.min(1, w / h));
+    turtle.position.y = Math.sin(t) * 0.2;
+    turtle.rotation.y = -0.6 + Math.sin(t * 0.4) * 0.3 + mouse;
+    fins.forEach((f, i) => f.pivot.rotation.z = f.side * Math.sin(t * 2 + (i > 1 ? 1.5 : 0)) * 0.35);
+    if (!still) bubbles.forEach(b => { b.position.y += 0.008; if (b.position.y > 2.8) b.position.y = -2.8; });
+    renderer.render(scene, camera);
+    requestAnimationFrame(draw);
+  }
+  requestAnimationFrame(draw);
+})();
+</script>
+<section id="pillars" data-chapter="1" class="scene-reveal py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-3xl mx-auto mb-14">
+        <span class="inline-block text-xs font-bold uppercase tracking-[0.2em] text-aquaLight bg-aqua/10 border border-aqua/30 px-3.5 py-1 rounded-full mb-3">02 · Vision & Piliers</span>
+        <h2 class="font-display text-3xl sm:text-4xl font-bold text-starlight glow-title mb-4">Les Trois Piliers de ZERO TIDE</h2>
+        <p class="text-starlight/75 text-sm sm:text-base leading-relaxed">
+          Un événement jeunesse de trois jours reliant l'académique (<strong class="text-aquaLight">ISIMS</strong>), l'engagement étudiant (<strong class="text-periwinkle">3ZERO Campus Club</strong>) et le patrimoine maritime vivant de <strong class="text-starlight">Kerkennah</strong>.
+        </p>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-6 mb-14">
+        <div class="tilt-card sea-glass rounded-3xl p-8 group">
+          <div class="w-14 h-14 rounded-2xl bg-aqua/15 border border-aqua/40 text-aquaLight flex items-center justify-center text-2xl mb-5 group-hover:scale-110 transition">
+            <i class="fa-solid fa-compass"></i>
+          </div>
+          <h3 class="font-display text-2xl font-bold text-starlight mb-2 group-hover:text-aquaLight transition">DISCOVER</h3>
+          <p class="text-sm text-starlight/80 leading-relaxed">Explorer l'Économie Bleue, le patrimoine maritime tunisien et la pêche traditionnelle <strong class="text-aquaLight">Charfia</strong>.</p>
+        </div>
+
+        <div class="tilt-card sea-glass rounded-3xl p-8 group">
+          <div class="w-14 h-14 rounded-2xl bg-violetGlow/20 border border-periwinkle/45 text-periwinkle flex items-center justify-center text-2xl mb-5 group-hover:scale-110 transition">
+            <i class="fa-solid fa-diagram-project"></i>
+          </div>
+          <h3 class="font-display text-2xl font-bold text-starlight mb-2 group-hover:text-periwinkle transition">CONNECT</h3>
+          <p class="text-sm text-starlight/80 leading-relaxed">Formation en entrepreneuriat bleu, team-building, sport et échanges avec les acteurs locaux.</p>
+        </div>
+
+        <div class="tilt-card sea-glass rounded-3xl p-8 group">
+          <div class="w-14 h-14 rounded-2xl bg-indigoGlow/25 border border-aqua/40 text-starlight flex items-center justify-center text-2xl mb-5 group-hover:scale-110 transition">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+          </div>
+          <h3 class="font-display text-2xl font-bold text-starlight mb-2 group-hover:text-aqua transition">CREATE</h3>
+          <p class="text-sm text-starlight/80 leading-relaxed">Défis maritimes collaboratifs, pitchs de projets durables et retours d'experts.</p>
+        </div>
+      </div>
+
+      <!-- Animated Stat Counters -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div class="sea-glass rounded-2xl p-6 text-center">
+          <div class="stat-num font-display text-4xl font-bold text-aquaLight glow-title" data-target="50">0</div>
+          <div class="text-xs text-starlight/75 mt-1 font-medium">Participants</div>
+        </div>
+        <div class="sea-glass rounded-2xl p-6 text-center">
+          <div class="stat-num font-display text-4xl font-bold text-periwinkle" data-target="30">0</div>
+          <div class="text-xs text-starlight/75 mt-1 font-medium">Invités & Comité d'org.</div>
+        </div>
+        <div class="sea-glass rounded-2xl p-6 text-center">
+          <div class="stat-num font-display text-4xl font-bold text-aqua" data-target="5">0</div>
+          <div class="text-xs text-starlight/75 mt-1 font-medium">Formateurs & Speakers</div>
+        </div>
+        <div class="sea-glass rounded-2xl p-6 text-center">
+          <div class="stat-num font-display text-4xl font-bold text-starlight glow-title" data-target="80">0</div>
+          <div class="text-xs text-starlight/75 mt-1 font-medium">Total Présence</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03. PERSONNALITÉS & ACTEURS (Interactive Character Showcase) -->
+    <section id="personalities" data-chapter="2" class="scene-reveal py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-3xl mx-auto mb-12">
+        <span class="inline-block text-xs font-bold uppercase tracking-[0.2em] text-periwinkle bg-violetGlow/15 border border-periwinkle/35 px-3.5 py-1 rounded-full mb-3">03 · Personnalités & Acteurs</span>
+        <h2 class="font-display text-3xl sm:text-4xl font-bold text-starlight glow-title mb-3">Les Figures de l'Expérience</h2>
+        <p class="text-starlight/75 text-sm">Cliquez sur une personnalité pour découvrir son rôle, sa mission et sa contribution à ZERO TIDE.</p>
+      </div>
+
+      <div id="personas-grid" class="grid sm:grid-cols-2 lg:grid-cols-5 gap-5">
+        <!-- Populated by JS with stylized bioluminescent SVG portraits -->
+      </div>
+    </section>
+
+    <!-- 04. PROGRAMME (3-Day Interactive Timeline) -->
+    <section id="program" data-chapter="3" class="scene-reveal py-20 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-10">
+        <span class="inline-block text-xs font-bold uppercase tracking-[0.2em] text-aquaLight bg-aqua/10 border border-aqua/30 px-3.5 py-1 rounded-full mb-3">04 · Programme Officiel</span>
+        <h2 class="font-display text-3xl sm:text-4xl font-bold text-starlight glow-title">Chronologie des 3 Jours</h2>
+      </div>
+
+      <div class="flex flex-wrap justify-center gap-3 mb-8">
+        <button data-tab="day1" class="program-tab px-6 py-3 rounded-2xl text-xs sm:text-sm font-bold transition bg-gradient-to-r from-indigoGlow via-violetGlow to-aqua text-starlight shadow-[0_0_20px_rgba(34,211,238,0.35)]">DAY 01 – DISCOVER</button>
+        <button data-tab="day2" class="program-tab px-6 py-3 rounded-2xl text-xs sm:text-sm font-bold transition sea-glass text-starlight/85 hover:text-aquaLight">DAY 02 – CONNECT</button>
+        <button data-tab="day3" class="program-tab px-6 py-3 rounded-2xl text-xs sm:text-sm font-bold transition sea-glass text-starlight/85 hover:text-aquaLight">DAY 03 – CREATE</button>
+      </div>
+
+      <div class="sea-glass rounded-3xl p-6 sm:p-10">
+        <div id="program-timeline" class="relative border-l-2 border-aqua/45 pl-6 space-y-4 ml-2">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 05. PARTENARIAT (4 Collaboration Opportunities) -->
+    <section id="partnership" data-chapter="4" class="scene-reveal py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-3xl mx-auto mb-12">
+        <span class="inline-block text-xs font-bold uppercase tracking-[0.2em] text-periwinkle bg-violetGlow/15 border border-periwinkle/35 px-3.5 py-1 rounded-full mb-3">05 · Partenariat</span>
+        <h2 class="font-display text-3xl sm:text-4xl font-bold text-starlight glow-title mb-3">4 Opportunités de Collaboration</h2>
+        <p class="text-starlight/75 text-sm">Sélectionnez une catégorie pour la pré-remplir automatiquement dans le formulaire de contact.</p>
+      </div>
+
+      <div id="collab-grid" class="grid md:grid-cols-2 lg:grid-cols-4 gap-5">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- 06. BESOINS (Filterable & Pledge-able Requirements Checklist) -->
+    <section id="requirements" data-chapter="5" class="scene-reveal py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-3xl mx-auto mb-10">
+        <span class="inline-block text-xs font-bold uppercase tracking-[0.2em] text-aquaLight bg-aqua/10 border border-aqua/30 px-3.5 py-1 rounded-full mb-3">06 · Besoins Détaillés</span>
+        <h2 class="font-display text-3xl sm:text-4xl font-bold text-starlight glow-title mb-3">Liste des Besoins & Promesses</h2>
+        <p class="text-starlight/75 text-sm">Filtrez par domaine et cliquez sur <strong class="text-aquaLight">« Promettre ce besoin »</strong> pour l'ajouter à votre proposition.</p>
+      </div>
+
+      <div id="req-filters" class="flex flex-wrap justify-center gap-2 mb-8"></div>
+      <div id="req-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- 07. BUDGET (Interactive SVG Donut — 5,000 TND) -->
+    <section id="budget" data-chapter="6" class="scene-reveal py-20 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-2xl mx-auto mb-12">
+        <span class="inline-block text-xs font-bold uppercase tracking-[0.2em] text-periwinkle bg-violetGlow/15 border border-periwinkle/35 px-3.5 py-1 rounded-full mb-3">07 · Plan Financier</span>
+        <h2 class="font-display text-3xl sm:text-4xl font-bold text-starlight glow-title mb-2">Budget Prévisionnel : 5 000 TND</h2>
+        <p class="text-xs sm:text-sm text-starlight/75">Survolez le graphique ou une ligne pour inspecter chaque poste. Les contributions en nature sont comptabilisées séparément.</p>
+      </div>
+
+      <div class="sea-glass rounded-3xl p-6 sm:p-10 grid lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-5 flex justify-center">
+          <div class="relative w-64 h-64">
+            <svg id="budget-donut" viewBox="0 0 220 220" class="w-full h-full -rotate-90"></svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none px-4">
+              <span id="donut-label" class="text-[11px] uppercase tracking-wider text-periwinkle font-semibold">Budget Total</span>
+              <span id="donut-value" class="font-display text-2xl font-bold text-starlight glow-title">5 000 TND</span>
+              <span id="donut-pct" class="text-xs text-aquaLight font-bold">100%</span>
+            </div>
+          </div>
+        </div>
+        <div id="budget-bars" class="lg:col-span-7 space-y-3.5"></div>
+      </div>
+    </section>
+
+    <!-- 08. PROCESSUS & CONTACT -->
+    <section id="contact" data-chapter="7" class="scene-reveal py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-10">
+        <span class="inline-block text-xs font-bold uppercase tracking-[0.2em] text-aquaLight bg-aqua/10 border border-aqua/30 px-3.5 py-1 rounded-full mb-3">08 · Processus & Contact</span>
+        <h2 class="font-display text-3xl sm:text-4xl font-bold text-starlight glow-title">6 Étapes pour Collaborer</h2>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mb-14">
+        <div class="sea-glass rounded-2xl p-4 text-center"><div class="text-[11px] text-aquaLight font-bold">01</div><div class="font-bold text-sm">Discover</div></div>
+        <div class="sea-glass rounded-2xl p-4 text-center"><div class="text-[11px] text-aquaLight font-bold">02</div><div class="font-bold text-sm">Choose</div></div>
+        <div class="sea-glass rounded-2xl p-4 text-center"><div class="text-[11px] text-periwinkle font-bold">03</div><div class="font-bold text-sm">Propose</div></div>
+        <div class="sea-glass rounded-2xl p-4 text-center"><div class="text-[11px] text-periwinkle font-bold">04</div><div class="font-bold text-sm">Discuss</div></div>
+        <div class="sea-glass rounded-2xl p-4 text-center"><div class="text-[11px] text-aqua font-bold">05</div><div class="font-bold text-sm">Confirm</div></div>
+        <div class="rounded-2xl p-4 text-center bg-gradient-to-br from-indigoGlow via-violetGlow to-aqua font-bold text-sm shadow-[0_0_20px_rgba(34,211,238,0.4)]"><div class="text-[11px] opacity-80">06</div><div>Collaborate</div></div>
+      </div>
+
+      <div class="grid lg:grid-cols-12 gap-10 items-start">
+        <div class="lg:col-span-5">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-12 h-10 rounded-xl bg-deep border border-aqua/35 p-1 logo-bio">
+              <svg class="w-full h-full"><use href="#zt-wave-logo"></use></svg>
+            </div>
+            <div>
+              <h3 class="font-display text-2xl font-bold text-starlight">ZERO <span class="text-aqua">TIDE</span></h3>
+              <p class="text-xs text-periwinkle">3ZERO Campus Club · ISIMS – University of Sfax</p>
+            </div>
+          </div>
+          <p class="text-lg font-bold text-aquaLight mb-3">CRÉONS L'IMPACT ENSEMBLE.</p>
+          <p class="text-sm text-starlight/75 mb-6 leading-relaxed">
+            Rejoignez-nous à Kerkennah (29–31 janvier 2027) pour transformer l'engagement de la jeunesse tunisienne en solutions durables pour l'océan (80 personnes attendues : 50 participants + 30 invités & comité).
+          </p>
+          <div class="sea-glass rounded-2xl p-5 space-y-2 text-sm text-starlight/85">
+            <p><strong class="text-aquaLight">Contact officiel :</strong> 3ZERO Campus Club (ISIMS)</p>
+            <p><strong class="text-aquaLight">Email :</strong> <a href="mailto:3zcampusclubisims@gmail.com" class="hover:text-aqua transition">3zcampusclubisims@gmail.com</a></p>
+            <p><strong class="text-aquaLight">Téléphone :</strong> <a href="tel:+21652772192" class="hover:text-aqua transition">+216 52772192</a></p>
+            <p><strong class="text-aquaLight">Institution :</strong> ISIMS – Université de Sfax, Tunisie</p>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7">
+          <!-- Onglets : Partenariat / Inscription Participant -->
+          <div class="flex flex-wrap gap-2 mb-4">
+            <button id="tab-partner-btn" type="button" class="px-5 py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition bg-gradient-to-r from-indigoGlow via-violetGlow to-aqua text-starlight shadow-[0_0_18px_rgba(34,211,238,0.35)]">
+              <i class="fa-solid fa-handshake mr-1.5"></i>Partenaire / Sponsor
+            </button>
+            <button id="tab-participant-btn" type="button" class="px-5 py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition sea-glass text-starlight/85 hover:text-aquaLight">
+              <i class="fa-solid fa-user-plus mr-1.5"></i>Rejoindre (Participant)
+            </button>
+          </div>
+
+          <form id="inquiry-form" class="sea-glass rounded-3xl p-6 sm:p-8 space-y-4">
+            <h3 class="font-display text-xl font-bold text-starlight">Formulaire de Partenariat</h3>
+            <div class="grid sm:grid-cols-2 gap-4">
+              <input id="inq-name" type="text" required placeholder="Nom / Organisation *" class="w-full px-4 py-3 rounded-xl bg-abyss/75 border border-aqua/25 text-starlight placeholder-periwinkle/50 text-sm focus:outline-none focus:border-aqua" />
+              <input id="inq-email" type="email" required placeholder="Email professionnel *" class="w-full px-4 py-3 rounded-xl bg-abyss/75 border border-aqua/25 text-starlight placeholder-periwinkle/50 text-sm focus:outline-none focus:border-aqua" />
+            </div>
+            <input id="inq-contact" type="text" placeholder="Personne de contact et fonction *" aria-label="Personne de contact et fonction *" maxlength="200" class="w-full px-4 py-3 rounded-xl bg-abyss/75 border border-aqua/25 text-starlight placeholder-periwinkle/50 text-sm focus:outline-none focus:border-aqua" required><input id="inq-phone" type="tel" placeholder="Téléphone *" aria-label="Téléphone *" maxlength="200" class="w-full px-4 py-3 rounded-xl bg-abyss/75 border border-aqua/25 text-starlight placeholder-periwinkle/50 text-sm focus:outline-none focus:border-aqua" required><input id="inq-amount" type="text" placeholder="Contribution estimée (facultatif)" aria-label="Contribution estimée (facultatif)" maxlength="200" class="w-full px-4 py-3 rounded-xl bg-abyss/75 border border-aqua/25 text-starlight placeholder-periwinkle/50 text-sm focus:outline-none focus:border-aqua" >
+<select id="inq-category" required class="w-full px-4 py-3 rounded-xl bg-abyss/75 border border-aqua/25 text-starlight text-sm focus:outline-none focus:border-aqua">
+              <option value="">Choisir une catégorie de collaboration *</option>
+              <option value="Educational Partner">Educational Partner (Partenaire Éducatif)</option>
+              <option value="Material Partner">Material Partner (Partenaire Matériel)</option>
+              <option value="Financial Sponsor">Financial Sponsor (Sponsor Financier)</option>
+              <option value="Material Sponsor">Material Sponsor (Sponsor Matériel)</option>
+            </select>
+            <div id="pledge-preview" class="hidden p-3.5 rounded-xl bg-violetGlow/15 border border-periwinkle/35 text-xs text-starlight">
+              <strong class="text-aquaLight block mb-1">Besoins promis sélectionnés :</strong>
+              <span id="pledge-preview-text"></span>
+            </div>
+            <textarea id="inq-notes" rows="3" placeholder="Décrivez votre proposition de contribution..." class="w-full px-4 py-3 rounded-xl bg-abyss/75 border border-aqua/25 text-starlight placeholder-periwinkle/50 text-sm focus:outline-none focus:border-aqua"></textarea>
+            <label class="flex gap-2 text-xs"><input type="checkbox" required>J’accepte que les organisateurs utilisent ces informations pour traiter ma demande (<a class="underline" href="confidentialite.html" target="_blank">confidentialité</a>).</label>
+<div class="flex flex-wrap gap-3">
+              <button type="submit" class="flex-1 py-3.5 rounded-xl bg-gradient-to-r from-indigoGlow via-violetGlow to-aqua text-starlight font-bold text-sm shadow-[0_0_22px_rgba(34,211,238,0.35)] hover:brightness-110 transition">
+                Envoyer la proposition
+              </button>
+              <button id="copy-btn" type="button" class="px-5 py-3.5 rounded-xl sea-glass text-aquaLight font-semibold text-sm hover:bg-aqua/15 transition">
+                <i class="fa-regular fa-copy mr-1.5"></i>Copier le récapitulatif
+              </button>
+            </div>
+            <div id="form-feedback" class="hidden p-3.5 rounded-xl bg-aqua/15 border border-aqua/40 text-sm text-aquaLight text-center font-semibold"></div>
+          </form>
+
+          <!-- Formulaire d'inscription Participant -->
+          <form id="participant-form" class="hidden sea-glass rounded-3xl p-6 sm:p-8 space-y-4">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <h3 class="font-display text-xl font-bold text-starlight">Rejoindre ZERO TIDE (Participant)</h3>
+              <span class="px-3 py-1 rounded-full bg-aqua/15 border border-aqua/35 text-[11px] font-bold text-aquaLight">50 places disponibles</span>
+            </div>
+            <div class="grid sm:grid-cols-2 gap-4">
+              <input id="part-name" type="text" required placeholder="Nom & Prénom *" class="w-full px-4 py-3 rounded-xl bg-abyss/75 border border-aqua/25 text-starlight placeholder-periwinkle/50 text-sm focus:outline-none focus:border-aqua" />
+              <input id="part-email" type="email" required placeholder="Email *" class="w-full px-4 py-3 rounded-xl bg-abyss/75 border border-aqua/25 text-starlight placeholder-periwinkle/50 text-sm focus:outline-none focus:border-aqua" />
+            </div>
+            <div class="grid sm:grid-cols-2 gap-4">
+              <input id="part-phone" type="tel" required placeholder="Téléphone *" class="w-full px-4 py-3 rounded-xl bg-abyss/75 border border-aqua/25 text-starlight placeholder-periwinkle/50 text-sm focus:outline-none focus:border-aqua" />
+              <input id="part-uni" type="text" required placeholder="Université / Établissement *" class="w-full px-4 py-3 rounded-xl bg-abyss/75 border border-aqua/25 text-starlight placeholder-periwinkle/50 text-sm focus:outline-none focus:border-aqua" />
+            </div>
+            <select id="part-profile" required class="w-full px-4 py-3 rounded-xl bg-abyss/75 border border-aqua/25 text-starlight text-sm focus:outline-none focus:border-aqua">
+              <option value="">Votre profil *</option>
+              <option value="Étudiant universitaire">Étudiant universitaire</option>
+              <option value="Jeune diplômé">Jeune diplômé</option>
+              <option value="Jeune entrepreneur">Jeune entrepreneur</option>
+              <option value="Porteur de projet">Porteur de projet</option>
+              <option value="Passionné d'environnement">Passionné d'environnement</option>
+            </select>
+            <textarea id="part-motivation" rows="3" required placeholder="Pourquoi souhaitez-vous participer à ZERO TIDE ? (Économie Bleue, Kerkennah, innovation...) *" class="w-full px-4 py-3 rounded-xl bg-abyss/75 border border-aqua/25 text-starlight placeholder-periwinkle/50 text-sm focus:outline-none focus:border-aqua"></textarea>
+            <label class="flex gap-2 text-xs"><input type="checkbox" required>J’accepte que les organisateurs utilisent ces informations pour traiter ma demande (<a class="underline" href="confidentialite.html" target="_blank">confidentialité</a>).</label>
+<div class="flex flex-wrap gap-3">
+              <button type="submit" class="flex-1 py-3.5 rounded-xl bg-gradient-to-r from-indigoGlow via-violetGlow to-aqua text-starlight font-bold text-sm shadow-[0_0_22px_rgba(34,211,238,0.35)] hover:brightness-110 transition">
+                Envoyer ma candidature
+              </button>
+              <button id="copy-part-btn" type="button" class="px-5 py-3.5 rounded-xl sea-glass text-aquaLight font-semibold text-sm hover:bg-aqua/15 transition">
+                <i class="fa-regular fa-copy mr-1.5"></i>Copier ma fiche
+              </button>
+            </div>
+            <div id="part-feedback" class="hidden p-3.5 rounded-xl bg-aqua/15 border border-aqua/40 text-sm text-aquaLight text-center font-semibold"></div>
+          </form>
+<form id="message-form" class="sea-glass rounded-3xl p-6 mt-6 space-y-3"><h3 class="font-bold">Nous contacter</h3>
+<input id="msg-nom" type="text" placeholder="Nom *" aria-label="Nom *" maxlength="200" class="w-full px-4 py-3 rounded-xl bg-abyss/75 border border-aqua/25 text-starlight placeholder-periwinkle/50 text-sm focus:outline-none focus:border-aqua" required><input id="msg-email" type="email" placeholder="Email *" aria-label="Email *" maxlength="200" class="w-full px-4 py-3 rounded-xl bg-abyss/75 border border-aqua/25 text-starlight placeholder-periwinkle/50 text-sm focus:outline-none focus:border-aqua" required>
+<textarea id="msg-message" rows="3" required maxlength="1500" placeholder="Message *" aria-label="Message" class="w-full px-4 py-3 rounded-xl bg-abyss/75 border border-aqua/25 text-starlight placeholder-periwinkle/50 text-sm focus:outline-none focus:border-aqua"></textarea><label class="flex gap-2 text-xs"><input type="checkbox" required>J’accepte que les organisateurs utilisent ces informations pour traiter ma demande (<a class="underline" href="confidentialite.html" target="_blank">confidentialité</a>).</label>
+<button type="submit" class="px-5 py-3 rounded-xl bg-aqua text-abyss font-bold">Envoyer</button>
+<p id="msg-feedback" role="status" class="hidden text-sm"></p></form>
+        </div>
+      </div>
+
+      <footer class="mt-16 pt-8 border-t border-aqua/15 text-center">
+        <p class="font-display text-sm font-bold tracking-[0.22em] text-aquaLight glow-title mb-1">
+          THE OCEAN IS OUR FUTURE · DISCOVER. CONNECT. CREATE.
+        </p>
+        <p class="text-xs text-starlight/50">© 2027 ZERO TIDE — 3ZERO Campus Club · ISIMS – University of Sfax, Tunisia</p>
+      </footer>
+    </section>
+  </main>
+
+  <!-- Fixed Bottom Video-Like Cinema Timeline Bar -->
+  <div class="fixed bottom-0 inset-x-0 z-40 bg-abyss/85 backdrop-blur-xl border-t border-aqua/20 px-3 sm:px-6 py-2.5">
+    <div class="max-w-7xl mx-auto">
+      <div class="w-full h-1 bg-deep rounded-full overflow-hidden mb-2">
+        <div id="cinema-progress" class="h-full bg-gradient-to-r from-indigoGlow via-periwinkle to-aqua w-0 transition-all duration-300"></div>
+      </div>
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar text-[10px] sm:text-[11px] font-semibold">
+          <a href="#intro" data-pill="0" class="chapter-pill px-2.5 py-1 rounded-full bg-aqua/20 text-aquaLight shrink-0">01 Intro</a>
+          <a href="#pillars" data-pill="1" class="chapter-pill px-2.5 py-1 rounded-full text-starlight/65 hover:text-aquaLight shrink-0">02 Vision</a>
+          <a href="#personalities" data-pill="2" class="chapter-pill px-2.5 py-1 rounded-full text-starlight/65 hover:text-aquaLight shrink-0">03 Personnalités</a>
+          <a href="#program" data-pill="3" class="chapter-pill px-2.5 py-1 rounded-full text-starlight/65 hover:text-aquaLight shrink-0">04 Programme</a>
+          <a href="#partnership" data-pill="4" class="chapter-pill px-2.5 py-1 rounded-full text-starlight/65 hover:text-aquaLight shrink-0">05 Partenariat</a>
+          <a href="#requirements" data-pill="5" class="chapter-pill px-2.5 py-1 rounded-full text-starlight/65 hover:text-aquaLight shrink-0">06 Besoins</a>
+          <a href="#budget" data-pill="6" class="chapter-pill px-2.5 py-1 rounded-full text-starlight/65 hover:text-aquaLight shrink-0">07 Budget</a>
+          <a href="#contact" data-pill="7" class="chapter-pill px-2.5 py-1 rounded-full text-starlight/65 hover:text-aquaLight shrink-0">08 Contact</a>
+        </div>
+        <!-- Floating Pledge Counter Badge -->
+        <a href="#contact" id="floating-pledge" class="hidden shrink-0 items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-indigoGlow to-aqua text-starlight text-[11px] font-bold shadow-[0_0_16px_rgba(34,211,238,0.45)]">
+          <i class="fa-solid fa-check-double"></i>
+          <span id="pledge-count">0</span> promis
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Interactive Personality Detail Modal -->
+  <div id="persona-modal" class="fixed inset-0 z-[90] hidden items-center justify-center p-4 bg-abyss/80 backdrop-blur-md">
+    <div class="sea-glass rounded-3xl max-w-lg w-full p-7 relative border-aqua/40">
+      <button id="close-persona-modal" type="button" aria-label="Fermer" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-abyss/70 border border-aqua/30 text-starlight hover:text-aqua transition">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <div class="flex items-center gap-4 mb-5">
+        <div id="modal-avatar" class="w-20 h-20 rounded-2xl bg-deep/80 border border-aqua/35 p-2 shrink-0 flex items-center justify-center"></div>
+        <div>
+          <span id="modal-role" class="text-[11px] uppercase tracking-widest text-aquaLight font-bold"></span>
+          <h3 id="modal-name" class="font-display text-2xl font-bold text-starlight mt-0.5"></h3>
+        </div>
+      </div>
+      <div class="space-y-4 text-sm text-starlight/85 leading-relaxed">
+        <div class="p-4 rounded-2xl bg-abyss/55 border border-periwinkle/25">
+          <strong class="text-periwinkle block text-xs uppercase tracking-wider mb-1">Mission</strong>
+          <p id="modal-mission"></p>
+        </div>
+        <div class="p-4 rounded-2xl bg-abyss/55 border border-aqua/25">
+          <strong class="text-aquaLight block text-xs uppercase tracking-wider mb-1">Contribution à ZERO TIDE</strong>
+          <p id="modal-contrib"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // --- Opening Loader ---
+    window.addEventListener('load', () => {
+      const bar = document.getElementById('loader-bar');
+      bar.style.width = '100%';
+      setTimeout(() => {
+        document.getElementById('cinema-loader').classList.add('hidden-loader');
+      }, 800);
+      animateBio();
+    });
+
+    // --- 60fps Bioluminescent Plankton & Spore Canvas ---
+    const canvas = document.getElementById('bio-canvas');
+    const ctx = canvas.getContext('2d');
+    let cw, ch;
+    const spores = [];
+    const ptr = { x: -999, y: -999 };
+    function resizeBio() {
+      cw = canvas.width = window.innerWidth;
+      ch = canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeBio);
+    window.addEventListener('mousemove', e => { ptr.x = e.clientX; ptr.y = e.clientY; });
+    window.addEventListener('mouseleave', () => { ptr.x = -999; ptr.y = -999; });
+    resizeBio();
+
+    const palette = ['34,211,238', '103,232,249', '129,140,248', '124,58,237', '240,249,255'];
+    for (let i = 0; i < Math.min(85, Math.floor(window.innerWidth / 16)); i++) {
+      spores.push({
+        x: Math.random() * cw,
+        y: Math.random() * ch,
+        r: Math.random() * 2.5 + 0.7,
+        vx: (Math.random() - 0.5) * 0.28,
+        vy: Math.random() * 0.42 + 0.14,
+        a: Math.random() * 0.65 + 0.25,
+        c: palette[i % palette.length]
+      });
+    }
+    function animateBio() {
+      ctx.clearRect(0, 0, cw, ch);
+      for (const s of spores) {
+        const dx = s.x - ptr.x, dy = s.y - ptr.y;
+        const d = Math.hypot(dx, dy);
+        if (d < 120 && d > 0) { s.x += (dx / d) * 1.6; s.y += (dy / d) * 1.6; }
+        s.x += s.vx; s.y -= s.vy;
+        if (s.y < -12) { s.y = ch + 12; s.x = Math.random() * cw; }
+        if (s.x < -12) s.x = cw + 12;
+        if (s.x > cw + 12) s.x = -12;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(${s.c},${s.a})`;
+        ctx.shadowBlur = 12;
+        ctx.shadowColor = `rgba(${s.c},0.9)`;
+        ctx.fill();
+      }
+      requestAnimationFrame(animateBio);
+    }
+
+    // --- Bio-Glow Toggle (Subtle / Vibrant) ---
+    let vibrant = true;
+    document.getElementById('glow-toggle').addEventListener('click', () => {
+      vibrant = !vibrant;
+      document.documentElement.style.setProperty('--glow-power', vibrant ? '1' : '0.45');
+      document.getElementById('glow-label').textContent = vibrant ? 'Vibrant' : 'Subtle';
+    });
+
+    // --- Live Countdown ---
+    const eventTime = new Date('2027-01-29T09:00:00+01:00').getTime();
+    function tickCountdown() {
+      const diff = Math.max(0, eventTime - Date.now());
+      document.getElementById('cd-days').textContent = Math.floor(diff / 86400000);
+      document.getElementById('cd-hours').textContent = String(Math.floor((diff / 3600000) % 24)).padStart(2, '0');
+      document.getElementById('cd-mins').textContent = String(Math.floor((diff / 60000) % 60)).padStart(2, '0');
+      document.getElementById('cd-secs').textContent = String(Math.floor((diff / 1000) % 60)).padStart(2, '0');
+    }
+    tickCountdown();
+    setInterval(tickCountdown, 1000);
+
+    // --- Scroll Reveal & Stat Counters ---
+    const revealObs = new IntersectionObserver(entries => {
+      entries.forEach(en => {
+        if (en.isIntersecting) en.target.classList.add('visible');
+      });
+    }, { threshold: 0.14 });
+    document.querySelectorAll('.scene-reveal').forEach(el => revealObs.observe(el));
+
+    const statObs = new IntersectionObserver(entries => {
+      entries.forEach(en => {
+        if (!en.isIntersecting) return;
+        const el = en.target, tgt = +el.dataset.target;
+        let cur = 0, step = Math.max(1, Math.ceil(tgt / 30));
+        const t = setInterval(() => {
+          cur = Math.min(tgt, cur + step);
+          el.textContent = cur;
+          if (cur >= tgt) clearInterval(t);
+        }, 35);
+        statObs.unobserve(el);
+      });
+    }, { threshold: 0.5 });
+    document.querySelectorAll('.stat-num').forEach(el => statObs.observe(el));
+
+    // --- 3D Tilt Cards ---
+    document.querySelectorAll('[data-tilt], .tilt-card').forEach(card => {
+      card.addEventListener('mousemove', e => {
+        const r = card.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width - 0.5;
+        const y = (e.clientY - r.top) / r.height - 0.5;
+        card.style.transform = `perspective(750px) rotateY(${x * 11}deg) rotateX(${-y * 11}deg) translateY(-4px)`;
+      });
+      card.addEventListener('mouseleave', () => {
+        card.style.transform = 'perspective(750px) rotateY(0deg) rotateX(0deg) translateY(0)';
+      });
+    });
+
+    // --- Mode Cinéma (Auto-Play Chapter Trailer) ---
+    const chapters = ['intro', 'pillars', 'personalities', 'program', 'partnership', 'requirements', 'budget', 'contact'];
+    let isPlaying = false, cinemaTimer = null, currentChapter = 0;
+
+    function updateChapterUI(idx) {
+      currentChapter = idx;
+      document.querySelectorAll('.chapter-pill').forEach((p, i) => {
+        if (i === idx) {
+          p.className = 'chapter-pill px-2.5 py-1 rounded-full bg-aqua/25 text-aquaLight shrink-0 border border-aqua/40';
+        } else {
+          p.className = 'chapter-pill px-2.5 py-1 rounded-full text-starlight/65 hover:text-aquaLight shrink-0';
+        }
+      });
+      // Smoothly transition atmospheric movie scene based on current chapter
+      const sceneMap = [0, 0, 0, 1, 1, 2, 2, 0];
+      const activeSceneIdx = sceneMap[idx] ?? 0;
+      document.querySelectorAll('.movie-scene').forEach((sc, i) => {
+        sc.classList.toggle('active-scene', i === activeSceneIdx);
+      });
+    }
+
+    function setCinemaPlaying(play) {
+      isPlaying = play;
+      const icon = document.getElementById('cinema-play-icon');
+      const label = document.getElementById('cinema-play-label');
+      if (isPlaying) {
+        icon.className = 'fa-solid fa-pause text-[11px]';
+        label.textContent = 'Pause';
+        cinemaTimer = setInterval(() => {
+          const next = (currentChapter + 1) % chapters.length;
+          updateChapterUI(next);
+          document.getElementById(chapters[next])?.scrollIntoView({ behavior: 'smooth' });
+        }, 6500);
+      } else {
+        icon.className = 'fa-solid fa-play text-[11px]';
+        label.textContent = 'Mode Cinéma';
+        clearInterval(cinemaTimer);
+        cinemaTimer = null;
+      }
+    }
+
+    document.getElementById('cinema-play-btn').addEventListener('click', () => setCinemaPlaying(!isPlaying));
+    document.getElementById('hero-launch-btn').addEventListener('click', () => {
+      updateChapterUI(1);
+      document.getElementById('pillars')?.scrollIntoView({ behavior: 'smooth' });
+      setCinemaPlaying(true);
+    });
+
+    const chapterObs = new IntersectionObserver(entries => {
+      entries.forEach(en => {
+        if (en.isIntersecting) {
+          const idx = +en.target.dataset.chapter;
+          if (!Number.isNaN(idx)) updateChapterUI(idx);
+        }
+      });
+    }, { threshold: 0.35 });
+    document.querySelectorAll('section[data-chapter]').forEach(sec => chapterObs.observe(sec));
+
+    window.addEventListener('scroll', () => {
+      const docH = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docH > 0 ? Math.min(100, Math.max(0, (window.scrollY / docH) * 100)) : 0;
+      document.getElementById('cinema-progress').style.width = `${pct}%`;
+    });
+
+    // --- 03. Personnalités & Acteurs ---
+    const personasData = [
+      {
+        name: 'Bureau National 3ZERO',
+        role: '5 Représentants',
+        color: '#22d3ee',
+        icon: 'fa-globe',
+        mission: 'Accompagner l’alignement stratégique de ZERO TIDE avec la vision internationale 3ZERO (Zéro Exclusion, Zéro Carbone, Zéro Pauvreté).',
+        contrib: 'Supervision institutionnelle, mentorat des participants et remise des certificats officiels.'
+      },
+      {
+        name: 'Formateurs & Experts',
+        role: '5 Speakers',
+        color: '#818cf8',
+        icon: 'fa-chalkboard-user',
+        mission: 'Partager des méthodologies concrètes en Économie Bleue, entrepreneuriat durable et innovation environnementale.',
+        contrib: 'Conférences clés, ateliers pratiques, retours d’experts lors des pitchs et accompagnement de projets.'
+      },
+      {
+        name: 'Pêcheurs de Kerkennah',
+        role: 'Gardiens Charfia',
+        color: '#67e8f9',
+        icon: 'fa-water',
+        mission: 'Transmettre le savoir-faire ancestral de la pêche traditionnelle Charfia, reconnue pour son respect des écosystèmes marins.',
+        contrib: 'Visite terrain inspirante, échanges avec la communauté locale et immersion dans le patrimoine maritime.'
+      },
+      {
+        name: 'Équipe 3ZERO Campus Club',
+        role: 'Comité & Invités (30)',
+        color: '#a78bfa',
+        icon: 'fa-users-gear',
+        mission: 'Concevoir, coordonner et animer l’intégralité de l’expérience ZERO TIDE sur les trois jours.',
+        contrib: 'Logistique, communication, partenariat, animation du programme et accueil des 80 personnes.'
+      },
+      {
+        name: 'Jeunes Innovateurs',
+        role: '50 Participants',
+        color: '#38bdf8',
+        icon: 'fa-lightbulb',
+        mission: 'Transformer les défis maritimes de Kerkennah en idées de projets durables et à fort impact social.',
+        contrib: 'Participation active aux ateliers, travail collaboratif et présentation des pitchs finaux.'
+      }
+    ];
+
+    const personasGrid = document.getElementById('personas-grid');
+    const personaModal = document.getElementById('persona-modal');
+    personasData.forEach(p => {
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'sea-glass rounded-3xl p-6 text-center hover:-translate-y-1 transition group';
+      card.innerHTML = `
+        <div class="w-16 h-16 mx-auto mb-4 rounded-2xl flex items-center justify-center text-2xl border transition group-hover:scale-110"
+             style="background:${p.color}1a; border-color:${p.color}66; color:${p.color}">
+          <i class="fa-solid ${p.icon}"></i>
+        </div>
+        <div class="text-[10px] uppercase tracking-widest font-bold mb-1" style="color:${p.color}">${p.role}</div>
+        <h3 class="font-display text-sm font-bold text-starlight">${p.name}</h3>
+      `;
+      card.addEventListener('click', () => {
+        document.getElementById('modal-avatar').innerHTML = `<i class="fa-solid ${p.icon} text-3xl" style="color:${p.color}"></i>`;
+        document.getElementById('modal-role').textContent = p.role;
+        document.getElementById('modal-name').textContent = p.name;
+        document.getElementById('modal-mission').textContent = p.mission;
+        document.getElementById('modal-contrib').textContent = p.contrib;
+        personaModal.classList.remove('hidden');
+        personaModal.classList.add('flex');
+      });
+      personasGrid.appendChild(card);
+    });
+
+    document.getElementById('close-persona-modal').addEventListener('click', () => {
+      personaModal.classList.add('hidden');
+      personaModal.classList.remove('flex');
+    });
+    personaModal.addEventListener('click', e => {
+      if (e.target === personaModal) {
+        personaModal.classList.add('hidden');
+        personaModal.classList.remove('flex');
+      }
+    });
+
+    // --- 04. Programme (3-Day Interactive Timeline) ---
+    const programData = {
+      day1: [
+        'Accueil, réception et installation à l’hébergement',
+        'Cérémonie officielle d’ouverture',
+        'Présentation de ZERO TIDE et des objectifs',
+        'Introduction à l’Économie Bleue',
+        'Conférence sur le patrimoine maritime tunisien',
+        'Découverte de la pêche traditionnelle Charfia',
+        'Échanges avec les acteurs locaux',
+        'Activités de cohésion d’équipe'
+      ],
+      day2: [
+        'Activités physiques et sportives',
+        'Défis de team-building',
+        'Formation en Entrepreneuriat Bleu',
+        'Visites inspirantes sur le terrain',
+        'Ateliers créatifs et idéation',
+        'Identification des défis maritimes locaux',
+        'Travail collaboratif en équipe',
+        'Session de networking'
+      ],
+      day3: [
+        'Matinée libre',
+        'Conférence principale sur l’Économie Bleue en Tunisie',
+        'Présentation des défis identifiés',
+        'Session de pitchs des projets',
+        'Retours d’experts et recommandations',
+        'Cérémonie de remise des certificats',
+        'Cérémonie officielle de clôture'
+      ]
+    };
+
+    function renderProgram(dayKey) {
+      const container = document.getElementById('program-timeline');
+      container.innerHTML = (programData[dayKey] || []).map((item, i) => `
+        <div class="relative pb-2">
+          <span class="absolute -left-[33px] top-1 w-3.5 h-3.5 rounded-full bg-aqua shadow-[0_0_12px_rgba(34,211,238,0.85)] border-2 border-abyss"></span>
+          <div class="text-[10px] uppercase tracking-widest text-aquaLight font-bold mb-0.5">Session 0${i + 1}</div>
+          <div class="text-sm sm:text-base text-starlight/90 font-medium">${item}</div>
+        </div>
+      `).join('');
+    }
+    document.querySelectorAll('.program-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.program-tab').forEach(b => {
+          b.className = 'program-tab px-6 py-3 rounded-2xl text-xs sm:text-sm font-bold transition sea-glass text-starlight/85 hover:text-aquaLight';
+        });
+        btn.className = 'program-tab px-6 py-3 rounded-2xl text-xs sm:text-sm font-bold transition bg-gradient-to-r from-indigoGlow via-violetGlow to-aqua text-starlight shadow-[0_0_20px_rgba(34,211,238,0.35)]';
+        renderProgram(btn.dataset.tab);
+      });
+    });
+    renderProgram('day1');
+
+    // --- 05. Partenariat (4 Collaboration Opportunities) ---
+    const collabData = [
+      { value: 'Educational Partner', title: 'Educational Partner', icon: 'fa-graduation-cap', color: '#22d3ee', desc: 'Formateurs, speakers, experts techniques, ateliers pratiques, mentorat et ressources pédagogiques.' },
+      { value: 'Material Partner', title: 'Material Partner', icon: 'fa-truck-fast', color: '#818cf8', desc: 'Transport, hébergement, restauration, équipements audiovisuels, espaces sportifs et impression.' },
+      { value: 'Financial Sponsor', title: 'Financial Sponsor', icon: 'fa-coins', color: '#67e8f9', desc: 'Financement total ou partiel de l’événement ou d’un poste précis du budget (5 000 TND).' },
+      { value: 'Material Sponsor', title: 'Material Sponsor', icon: 'fa-gift', color: '#a78bfa', desc: 'Dons de produits, matériel informatique/sportif, fournitures, T-shirts, goodies et kits participants.' }
+    ];
+    const collabGrid = document.getElementById('collab-grid');
+    collabData.forEach(c => {
+      const el = document.createElement('button');
+      el.type = 'button';
+      el.className = 'sea-glass rounded-3xl p-6 text-left flex flex-col justify-between hover:-translate-y-1 transition group';
+      el.innerHTML = `
+        <div>
+          <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-xl mb-4 border" style="background:${c.color}1a; border-color:${c.color}55; color:${c.color}">
+            <i class="fa-solid ${c.icon}"></i>
+          </div>
+          <h3 class="font-display text-lg font-bold text-starlight mb-2 group-hover:text-aquaLight transition">${c.title}</h3>
+          <p class="text-xs text-starlight/75 leading-relaxed mb-5">${c.desc}</p>
+        </div>
+        <span class="text-xs font-bold text-aquaLight flex items-center gap-1.5">Sélectionner <i class="fa-solid fa-arrow-right text-[10px]"></i></span>
+      `;
+      el.addEventListener('click', () => {
+        document.getElementById('inq-category').value = c.value;
+        document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
+      });
+      collabGrid.appendChild(el);
+    });
+
+    // --- 06. Besoins (Filterable & Pledge-able Requirements Checklist) ---
+    const reqItems = [
+      { id: 'Transport Sfax–Kerkennah', cat: 'Transport', qty: '1 groupe' },
+      { id: 'Transport maritime', cat: 'Transport', qty: '80 A/R' },
+      { id: 'Hébergement (2 nuits)', cat: 'Hébergement', qty: '80 pers.' },
+      { id: 'Petits-déjeuners', cat: 'Restauration', qty: '160 repas' },
+      { id: 'Déjeuners & Dîners', cat: 'Restauration', qty: 'Selon programme' },
+      { id: 'Eau potable', cat: 'Restauration', qty: '80 pers. / 3 j' },
+      { id: 'Salle de conférence', cat: 'Technique', qty: '1 salle' },
+      { id: 'Vidéoprojecteur & Écran', cat: 'Technique', qty: '1 kit' },
+      { id: 'Micros & Sonorisation', cat: 'Technique', qty: '2 micros + sono' },
+      { id: 'Ordinateurs & Internet', cat: 'Technique', qty: '2 PC + Wi-Fi' },
+      { id: 'Ballons, cônes & chasubles', cat: 'Sport', qty: '4 / 20 / 30' },
+      { id: 'Trousses de secours', cat: 'Sport', qty: '2 kits' },
+      { id: 'Roll-ups & Backdrop', cat: 'Branding', qty: '2 + 1' },
+      { id: 'Badges & Tour de cou', cat: 'Branding', qty: '80 unités' },
+      { id: 'T-shirts & Certificats', cat: 'Branding', qty: '80 unités' },
+      { id: 'Kits participants', cat: 'Branding', qty: '50 kits' }
+    ];
+    const reqCategories = ['Tous', 'Transport', 'Hébergement', 'Restauration', 'Technique', 'Sport', 'Branding'];
+    let activeReqCat = 'Tous';
+    const pledged = new Set();
+
+    function updatePledgeUI() {
+      const count = pledged.size;
+      const badge = document.getElementById('floating-pledge');
+      const countEl = document.getElementById('pledge-count');
+      const preview = document.getElementById('pledge-preview');
+      const previewText = document.getElementById('pledge-preview-text');
+      countEl.textContent = count;
+      if (count > 0) {
+        badge.classList.remove('hidden');
+        badge.classList.add('flex');
+        preview.classList.remove('hidden');
+        previewText.textContent = [...pledged].join(', ');
+      } else {
+        badge.classList.add('hidden');
+        badge.classList.remove('flex');
+        preview.classList.add('hidden');
+        previewText.textContent = '';
+      }
+    }
+
+    function renderFilters() {
+      const container = document.getElementById('req-filters');
+      container.innerHTML = reqCategories.map(cat => {
+        const active = cat === activeReqCat;
+        return `<button type="button" data-cat="${cat}" class="req-filter-btn px-4 py-2 rounded-full text-xs font-bold transition ${
+          active
+            ? 'bg-gradient-to-r from-indigoGlow to-aqua text-starlight shadow-[0_0_16px_rgba(34,211,238,0.35)]'
+            : 'sea-glass text-starlight/80 hover:text-aquaLight'
+        }">${cat}</button>`;
+      }).join('');
+      container.querySelectorAll('.req-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeReqCat = btn.dataset.cat;
+          renderFilters();
+          renderReqs();
+        });
+      });
+    }
+
+    function renderReqs() {
+      const grid = document.getElementById('req-grid');
+      const filtered = activeReqCat === 'Tous' ? reqItems : reqItems.filter(r => r.cat === activeReqCat);
+      grid.innerHTML = filtered.map(r => {
+        const isPledged = pledged.has(r.id);
+        return `
+          <div class="sea-glass rounded-2xl p-4 flex flex-col justify-between gap-3 ${isPledged ? 'border-aqua/70' : ''}">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="text-[10px] uppercase tracking-wider text-periwinkle font-bold">${r.cat}</span>
+                <h4 class="text-sm font-bold text-starlight mt-0.5">${r.id}</h4>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg bg-abyss/70 border border-aqua/20 text-[11px] text-aquaLight font-semibold shrink-0">${r.qty}</span>
+            </div>
+            <button type="button" data-req="${r.id}" class="pledge-btn w-full py-2 rounded-xl text-xs font-bold transition ${
+              isPledged
+                ? 'bg-aqua text-abyss'
+                : 'bg-aqua/10 border border-aqua/30 text-aquaLight hover:bg-aqua/20'
+            }">
+              <i class="fa-solid ${isPledged ? 'fa-check' : 'fa-plus'} mr-1"></i>
+              ${isPledged ? 'Promis !' : 'Promettre ce besoin'}
+            </button>
+          </div>
+        `;
+      }).join('');
+      grid.querySelectorAll('.pledge-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.req;
+          if (pledged.has(id)) pledged.delete(id);
+          else pledged.add(id);
+          renderReqs();
+          updatePledgeUI();
+        });
+      });
+    }
+    renderFilters();
+    renderReqs();
+
+    // --- 07. Interactive SVG Donut Chart (5,000 TND) ---
+    const budgetData = [
+      { label: 'Hébergement (Accommodation)', amount: 1800, color: '#22d3ee' },
+      { label: 'Transport (Transportation)', amount: 1200, color: '#818cf8' },
+      { label: 'Restauration (Catering)', amount: 1000, color: '#67e8f9' },
+      { label: 'Salle de conférence', amount: 300, color: '#7c3aed' },
+      { label: 'Équipement technique', amount: 250, color: '#a78bfa' },
+      { label: 'Activités & visites', amount: 200, color: '#38bdf8' },
+      { label: 'Communication', amount: 150, color: '#6d28d9' },
+      { label: 'Imprévus (Contingency)', amount: 100, color: '#94a3b8' }
+    ];
+    const totalBudget = 5000, radius = 82, circ = 2 * Math.PI * radius;
+    let offset = 0;
+    const donut = document.getElementById('budget-donut');
+    const bBars = document.getElementById('budget-bars');
+
+    function setDonutCenter(item) {
+      document.getElementById('donut-label').textContent = item ? item.label : 'Budget Total';
+      document.getElementById('donut-value').textContent = `${(item ? item.amount : totalBudget).toLocaleString('fr-FR')} TND`;
+      document.getElementById('donut-pct').textContent = `${item ? Math.round((item.amount / totalBudget) * 100) : 100}%`;
+    }
+
+    budgetData.forEach(item => {
+      const dash = (item.amount / totalBudget) * circ;
+      const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      c.setAttribute('cx', '110'); c.setAttribute('cy', '110'); c.setAttribute('r', String(radius));
+      c.setAttribute('fill', 'none'); c.setAttribute('stroke', item.color);
+      c.setAttribute('stroke-width', '26');
+      c.setAttribute('stroke-dasharray', `${dash} ${circ}`);
+      c.setAttribute('stroke-dashoffset', String(-offset));
+      c.style.cursor = 'pointer';
+      c.style.transition = 'stroke-width 0.2s ease';
+      c.addEventListener('mouseenter', () => { c.setAttribute('stroke-width', '32'); setDonutCenter(item); });
+      c.addEventListener('mouseleave', () => { c.setAttribute('stroke-width', '26'); setDonutCenter(null); });
+      donut.appendChild(c);
+      offset += dash;
+
+      const pct = Math.round((item.amount / totalBudget) * 100);
+      const row = document.createElement('div');
+      row.className = 'cursor-pointer';
+      row.innerHTML = `
+        <div class="flex justify-between text-xs font-semibold mb-1">
+          <span class="flex items-center gap-2 text-starlight/90"><span class="w-2.5 h-2.5 rounded-full" style="background:${item.color}"></span>${item.label}</span>
+          <span class="text-aquaLight">${item.amount.toLocaleString('fr-FR')} TND <span class="text-starlight/50">(${pct}%)</span></span>
+        </div>
+        <div class="w-full h-2.5 rounded-full bg-abyss/75 overflow-hidden border border-aqua/15">
+          <div class="h-full rounded-full" style="width:${pct}%; background:${item.color}; box-shadow:0 0 10px ${item.color}"></div>
+        </div>
+      `;
+      row.addEventListener('mouseenter', () => setDonutCenter(item));
+      row.addEventListener('mouseleave', () => setDonutCenter(null));
+      bBars.appendChild(row);
+    });
+
+    // --- 08. Inquiry Form & Copy Summary ---
+    function getSummary() {
+      const n = document.getElementById('inq-name').value || '[Organisation]';
+      const e = document.getElementById('inq-email').value || '[Email]';
+      const cat = document.getElementById('inq-category').value || '[Catégorie]';
+      const notes = document.getElementById('inq-notes').value || 'Aucune';
+      const items = pledged.size ? [...pledged].join(', ') : 'Aucun';
+      return `ZERO TIDE — Proposition de Partenariat\nOrganisation: ${n}\nEmail: ${e}\nCatégorie: ${cat}\nBesoins promis: ${items}\nNotes: ${notes}`;
+    }
+
+    document.getElementById('copy-btn').addEventListener('click', () => {
+      const ta = document.createElement('textarea');
+      ta.value = getSummary();
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      const fb = document.getElementById('form-feedback');
+      fb.textContent = 'Récapitulatif copié dans le presse-papiers !';
+      fb.classList.remove('hidden');
+    });
+
+    document.getElementById('inquiry-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const table = document.getElementById('inq-category').value.includes('Sponsor') ? 'sponsorship_requests' : 'partnership_requests';
+      zt.send(e.target, table, document.getElementById('form-feedback'), () => { pledged.clear(); renderReqs(); updatePledgeUI(); });
+    });
+
+    // --- Switch entre Partenariat et Inscription Participant ---
+    const tabPartnerBtn = document.getElementById('tab-partner-btn');
+    const tabParticipantBtn = document.getElementById('tab-participant-btn');
+    const partnerForm = document.getElementById('inquiry-form');
+    const participantForm = document.getElementById('participant-form');
+
+    function showContactTab(mode) {
+      const activeCls = 'px-5 py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition bg-gradient-to-r from-indigoGlow via-violetGlow to-aqua text-starlight shadow-[0_0_18px_rgba(34,211,238,0.35)]';
+      const idleCls = 'px-5 py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition sea-glass text-starlight/85 hover:text-aquaLight';
+      if (mode === 'participant') {
+        partnerForm.classList.add('hidden');
+        participantForm.classList.remove('hidden');
+        tabParticipantBtn.className = activeCls;
+        tabPartnerBtn.className = idleCls;
+      } else {
+        participantForm.classList.add('hidden');
+        partnerForm.classList.remove('hidden');
+        tabPartnerBtn.className = activeCls;
+        tabParticipantBtn.className = idleCls;
+      }
+    }
+
+    tabPartnerBtn.addEventListener('click', () => showContactTab('partner'));
+    tabParticipantBtn.addEventListener('click', () => showContactTab('participant'));
+
+    // --- Participant Form Copy & Submit ---
+    function getParticipantSummary() {
+      const n = document.getElementById('part-name').value || '[Nom & Prénom]';
+      const e = document.getElementById('part-email').value || '[Email]';
+      const p = document.getElementById('part-phone').value || '[Téléphone]';
+      const u = document.getElementById('part-uni').value || '[Université / Établissement]';
+      const prof = document.getElementById('part-profile').value || '[Profil]';
+      const mot = document.getElementById('part-motivation').value || '[Motivation]';
+      return `ZERO TIDE — Inscription Participant\nNom & Prénom: ${n}\nEmail: ${e}\nTéléphone: ${p}\nÉtablissement: ${u}\nProfil: ${prof}\nMotivation: ${mot}`;
+    }
+
+    document.getElementById('copy-part-btn').addEventListener('click', () => {
+      const ta = document.createElement('textarea');
+      ta.value = getParticipantSummary();
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      const fb = document.getElementById('part-feedback');
+      fb.textContent = 'Fiche participant copiée dans le presse-papiers !';
+      fb.classList.remove('hidden');
+    });
+
+    participantForm.addEventListener('submit', e => {
+      e.preventDefault();
+      zt.send(e.target, 'participants', document.getElementById('part-feedback'));
+    });
+    document.getElementById('message-form').addEventListener('submit', e => {
+      e.preventDefault();
+      zt.send(e.target, 'contact_messages', document.getElementById('msg-feedback'));
+    });
+  </script>
+<style>
+html,body{overflow-x:clip}
+#menu-btn{font-size:24px;width:44px;height:44px;flex:none}
+#menu-mobile a{display:block;padding:12px 20px;border-top:1px solid rgba(103,232,249,.15)}
+#menu-mobile{max-height:calc(100dvh - 4rem);overflow-y:auto}
+@media (min-width:1280px){#menu-btn,#menu-mobile{display:none}}
+@media (max-width:1023px){input,select,textarea{font-size:16px!important}}
+@media (max-width:640px){#tortue{height:230px!important}}
+</style>
+<script>
+(() => {
+  const header = document.querySelector('header'), nav = header && header.querySelector('nav');
+  if (!nav) return;
+  const btn = document.createElement('button'), menu = document.createElement('div');
+  btn.id = 'menu-btn'; btn.type = 'button'; btn.textContent = '☰';
+  btn.setAttribute('aria-label', 'Menu'); btn.setAttribute('aria-expanded', 'false');
+  menu.id = 'menu-mobile'; menu.hidden = true;
+  nav.querySelectorAll('a').forEach(a => { const l = document.createElement('a'); l.href = a.getAttribute('href'); l.textContent = a.textContent.trim(); menu.append(l); });
+  const set = open => { menu.hidden = !open; btn.textContent = open ? '✕' : '☰'; btn.setAttribute('aria-expanded', open); };
+  btn.onclick = () => set(menu.hidden);
+  menu.onclick = () => set(false);
+  header.firstElementChild.append(btn); header.append(menu);
+})();
+</script>
+</body>
+</html>
